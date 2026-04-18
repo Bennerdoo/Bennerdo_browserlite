@@ -2,7 +2,7 @@
 name = "bennerdo-browser"
 version = "1.0.0"
 edition = "2024"
-license = "MIT
+license = "MIT"
 authors = ["Bennerdo"]
 description = "Privacy-first browser with unique lightweight UI — built in Rust"
 
