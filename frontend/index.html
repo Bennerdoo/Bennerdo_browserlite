@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bennerdo Browser</title>
+  <style>/* __INJECT_CSS__ */</style>
+</head>
+<body>
+
+  <!-- ═══ Custom titlebar ═══ -->
+  <div class="titlebar" id="titlebar">
+    <div class="titlebar-brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="var(--accent)" stroke-width="2" fill="none"/>
+        <path d="M8 12h8M12 8v8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Bennerdo</span>
+    </div>
+    <div class="drag-region" data-tauri-drag-region></div>
+    <div class="window-controls">
+      <button class="win-btn" id="minimize-btn" title="Minimize">
+        <svg width="12" height="12" viewBox="0 0 12 12"><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="win-btn" id="maximize-btn" title="Maximize">
+        <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      </button>
+      <button class="win-btn close-btn" id="close-btn" title="Close">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ Main layout ═══ -->
+  <div class="browser-container">
+
+    <!-- ── Sidebar ── -->
+    <aside class="tab-sidebar">
+      <div class="sidebar-header">
+        <button class="new-tab-btn" id="new-tab-btn" title="New Tab">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="tabs-container" id="tabs-container"></div>
+      <div class="privacy-stats">
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1L2 4V8C2 11.5 4.7 14.7 8 15.5C11.3 14.7 14 11.5 14 8V4L8 1Z" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+              <path d="M5.5 8L7.5 10L10.5 6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="trackers-blocked">0</span>
+            <span class="stat-label">Blocked</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main area ── -->
+    <main class="main-content">
+
+      <!-- Navigation bar -->
+      <nav class="navigation-bar">
+        <div class="nav-controls">
+          <button class="nav-btn" id="back-btn" title="Back" disabled>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="nav-btn" id="forward-btn" title="Forward" disabled>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="nav-btn" id="reload-btn" title="Reload">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M14 8C14 11.3 11.3 14 8 14C4.7 14 2 11.3 2 8C2 4.7 4.7 2 8 2C10.3 2 12.3 3.3 13.3 5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M13 2V5.5H9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="url-bar-container">
+          <div class="privacy-shield" title="Privacy Protection Active">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1L2 3V6.5C2 9.5 4.5 12 7 13C9.5 12 12 9.5 12 6.5V3L7 1Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            <span class="shield-badge" id="page-blocks">0</span>
+          </div>
+          <input type="text" class="url-bar" id="url-bar" placeholder="Search or enter address" spellcheck="false">
+        </div>
+
+        <div class="menu-wrapper">
+          <button class="nav-btn menu-btn" id="menu-btn" title="Menu">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="3" r="1.5" fill="currentColor"/>
+              <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+              <circle cx="8" cy="13" r="1.5" fill="currentColor"/>
+            </svg>
+          </button>
+          <div class="settings-menu" id="settings-menu">
+            <div class="menu-section">
+              <div class="menu-item" id="menu-new-tab">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>New Tab</span>
+              </div>
+              <div class="menu-item" id="menu-settings">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                  <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span>Settings</span>
+              </div>
+              <div class="menu-item" id="menu-about">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                  <path d="M8 7V11M8 5V5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span>About</span>
+              </div>
+            </div>
+            <div class="menu-divider"></div>
+            <div class="menu-section">
+              <div class="menu-item menu-toggle">
+                <div class="toggle-label">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 1L2 4V8C2 11.5 4.7 14.7 8 15.5C11.3 14.7 14 11.5 14 8V4L8 1Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                  </svg>
+                  <span>Block Ads</span>
+                </div>
+                <div class="toggle-switch active" id="toggle-ads"><div class="toggle-slider"></div></div>
+              </div>
+              <div class="menu-item menu-toggle">
+                <div class="toggle-label">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 8h8M8 4v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <span>Force HTTPS</span>
+                </div>
+                <div class="toggle-switch active" id="toggle-https"><div class="toggle-slider"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Loading bar -->
+      <div class="loading-bar" id="loading-bar"></div>
+
+      <!-- Content area — shows actual web pages inside an iframe -->
+      <div class="content-area" id="content-area">
+        <iframe
+          id="content-frame"
+          class="content-frame"
+          src="https://www.google.com"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        ></iframe>
+
+        <!-- New-Tab start page (shown when no URL is loaded) -->
+        <div class="start-page" id="start-page" style="display:none;">
+          <div class="start-logo">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="var(--accent)" stroke-width="3" fill="none" opacity="0.3"/>
+              <circle cx="32" cy="32" r="18" stroke="var(--accent)" stroke-width="2" fill="none" opacity="0.6"/>
+              <circle cx="32" cy="32" r="8" fill="var(--accent)" opacity="0.8"/>
+            </svg>
+            <h1 class="start-title">Bennerdo Browser</h1>
+            <p class="start-subtitle">Fast. Private. Lightweight.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ Settings overlay ═══ -->
+  <div class="settings-overlay" id="settings-overlay">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <div class="settings-title">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="11" r="3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>
+            <path d="M11 1v3M11 18v3M1 11h3M18 11h3M3.93 3.93l2.12 2.12M15.95 15.95l2.12 2.12M3.93 18.07l2.12-2.12M15.95 6.05l2.12-2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <h1>Settings</h1>
+        </div>
+        <button class="settings-close-btn" id="settings-close-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <line x1="2" y1="2" x2="14" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="14" y1="2" x2="2" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <nav class="settings-nav">
+          <button class="settings-nav-item active" data-section="general">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/>
+              <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/>
+              <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/>
+              <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            General
+          </button>
+          <button class="settings-nav-item" data-section="search">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="6.5" cy="6.5" r="4" stroke="currentColor" stroke-width="1.5" fill="none"/>
+              <line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Search
+          </button>
+          <button class="settings-nav-item" data-section="privacy">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1L2 4V8C2 11.5 4.7 14.7 8 15.5C11.3 14.7 14 11.5 14 8V4L8 1Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            Privacy
+          </button>
+          <div class="settings-nav-divider"></div>
+          <button class="settings-nav-item settings-nav-reset" id="reset-settings-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M14 8C14 11.3 11.3 14 8 14C4.7 14 2 11.3 2 8C2 4.7 4.7 2 8 2C10.3 2 12.3 3.3 13.3 5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M13 2V5.5H9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Reset to Defaults
+          </button>
+        </nav>
+
+        <div class="settings-content">
+          <!-- GENERAL -->
+          <section class="settings-section active" id="section-general">
+            <h2 class="settings-section-title">General</h2>
+            <div class="settings-group">
+              <label class="settings-label">Home Page</label>
+              <input type="text" class="settings-input" id="setting-homepage" placeholder="https://www.google.com">
+              <p class="settings-hint">Page shown when you open a new window</p>
+            </div>
+            <div class="settings-group">
+              <label class="settings-label">Search Engine</label>
+              <div class="settings-radio-group" id="setting-searchEngine">
+                <label class="settings-radio"><input type="radio" name="searchEngine" value="google"><span class="radio-mark"></span>Google</label>
+                <label class="settings-radio"><input type="radio" name="searchEngine" value="duckduckgo"><span class="radio-mark"></span>DuckDuckGo</label>
+                <label class="settings-radio"><input type="radio" name="searchEngine" value="brave"><span class="radio-mark"></span>Brave Search</label>
+                <label class="settings-radio"><input type="radio" name="searchEngine" value="bing"><span class="radio-mark"></span>Bing</label>
+                <label class="settings-radio"><input type="radio" name="searchEngine" value="startpage"><span class="radio-mark"></span>Startpage</label>
+              </div>
+            </div>
+          </section>
+
+          <!-- SEARCH (same as general for now but keeping as a placeholder for future) -->
+          <section class="settings-section" id="section-search">
+            <h2 class="settings-section-title">Search</h2>
+            <div class="settings-group">
+              <p class="settings-hint">Search engine is configured in the General tab.</p>
+            </div>
+          </section>
+
+          <!-- PRIVACY -->
+          <section class="settings-section" id="section-privacy">
+            <h2 class="settings-section-title">Privacy &amp; Security</h2>
+            <div class="settings-group">
+              <div class="settings-toggle-row">
+                <div><label class="settings-label">Block Ads &amp; Trackers</label><p class="settings-hint">Heuristic blocking of known ad/tracker domains</p></div>
+                <div class="toggle-switch" id="setting-blockAds"><div class="toggle-slider"></div></div>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-toggle-row">
+                <div><label class="settings-label">Force HTTPS</label><p class="settings-hint">Upgrade HTTP connections to HTTPS</p></div>
+                <div class="toggle-switch" id="setting-forceHttps"><div class="toggle-slider"></div></div>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-toggle-row">
+                <div><label class="settings-label">Block Third-Party Cookies</label><p class="settings-hint">Prevents cross-site tracking via cookies</p></div>
+                <div class="toggle-switch" id="setting-blockThirdPartyCookies"><div class="toggle-slider"></div></div>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-toggle-row">
+                <div><label class="settings-label">Send Do Not Track</label><p class="settings-hint">Request sites don't track your browsing</p></div>
+                <div class="toggle-switch" id="setting-sendDoNotTrack"><div class="toggle-slider"></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>/* __INJECT_JS__ */</script>
+</body>
+</html>
